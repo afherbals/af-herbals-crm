@@ -42,8 +42,23 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build and publish installer
+      - name: Build installer
         working-directory: desktop
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      # latest.yml + installer + blockmap on a release is what the app's auto-updater reads.
+      - name: Publish GitHub Release
+        working-directory: desktop/dist
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis --x64 --publish always -c.publish.releaseType=release
+        run: |
+          VERSION=$(node -p "require('../package.json').version")
+          gh release create "v${VERSION}" \
+            "AF-Herbals-CRM-Setup-${VERSION}.exe" \
+            "AF-Herbals-CRM-Setup-${VERSION}.exe.blockmap" \
+            latest.yml \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "AF Herbals CRM ${VERSION}" \
+            --notes "Windows installer for AF Herbals CRM ${VERSION}. Installed apps update themselves."
