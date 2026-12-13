@@ -26,6 +26,53 @@
 }
 body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
 
+
+/* ── WHATSAPP INBOX ── */
+.nav-badge{display:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:auto;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700}
+.inbox-wrap{display:grid;grid-template-columns:330px 1fr;gap:14px;height:calc(100vh - var(--topbar-h) - 140px);min-height:420px}
+.inbox-side,.inbox-thread{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.inbox-tools{padding:12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.inbox-tools input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;box-sizing:border-box}
+.inbox-filters{display:flex;gap:6px;align-items:center}
+.inbox-filter{padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer}
+.inbox-filter.active{background:var(--accent);border-color:var(--accent);color:#fff}
+#inbox-count{margin-left:auto;font-size:11px;color:var(--text3)}
+#inbox-list{overflow-y:auto;flex:1}
+.inbox-item{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer}
+.inbox-item:hover{background:var(--bg3)}
+.inbox-item.active{background:var(--bg3);box-shadow:inset 3px 0 0 var(--accent)}
+.inbox-item-top,.inbox-item-bottom{display:flex;align-items:center;gap:8px}
+.inbox-item-bottom{margin-top:3px}
+.inbox-name{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inbox-time{margin-left:auto;font-size:11px;color:var(--text3);white-space:nowrap}
+.inbox-preview{flex:1;font-size:12px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inbox-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px}
+.inbox-tag.human{background:#ff475722;color:var(--red)}
+.inbox-tag.bot{background:#00d4aa1c;color:var(--accent)}
+.inbox-empty{padding:30px 20px;text-align:center;color:var(--text3);font-size:13px;line-height:1.7}
+.inbox-thread-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.inbox-sub{font-size:11.5px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inbox-back{display:none;padding:6px 10px}
+.inbox-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.inbox-msg{max-width:75%;display:flex;flex-direction:column}
+.inbox-msg.customer{align-self:flex-start}
+.inbox-msg.bot,.inbox-msg.staff{align-self:flex-end;align-items:flex-end}
+.inbox-bubble{padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:normal;word-wrap:break-word;background:var(--card);border:1px solid var(--border)}
+.inbox-msg.bot .inbox-bubble{background:#00d4aa18;border-color:#00d4aa40}
+.inbox-msg.staff .inbox-bubble{background:#4a9eff1f;border-color:#4a9eff50}
+.inbox-meta{font-size:10.5px;color:var(--text3);margin-top:3px}
+.inbox-compose{display:flex;gap:8px;padding:10px 84px 10px 10px;border-top:1px solid var(--border);align-items:flex-end}
+.inbox-compose textarea{flex:1;resize:none;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:inherit;font-size:13px}
+.inbox-closed{padding:12px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--amber);background:#ffa50212}
+@media(max-width:900px){
+  .inbox-wrap{grid-template-columns:1fr;height:calc(100vh - var(--topbar-h) - 120px)}
+  .inbox-wrap .inbox-thread{display:none}
+  .inbox-wrap.thread-open .inbox-side{display:none}
+  .inbox-wrap.thread-open .inbox-thread{display:flex}
+  .inbox-back{display:inline-block}
+  .inbox-msg{max-width:88%}
+}
+
 /* ── ANIMATIONS ── */
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -654,6 +701,7 @@ html:not([data-theme="light"]) .pl-item mark{color:#3ff0cd}
       <div class="nav-label">Main</div>
       <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">🏠</span>Dashboard</div>
       <div class="nav-item" onclick="showPage('orders',this)"><span class="nav-icon">📦</span>Orders</div>
+      <div class="nav-item" id="nav-inbox" onclick="showPage('inbox',this);Inbox.open()"><span class="nav-icon">💬</span>WhatsApp Inbox<span class="nav-badge" id="inbox-badge">0</span></div>
       <div class="nav-item" onclick="showPage('summary',this)"><span class="nav-icon">📊</span>Summary</div>
       <div class="nav-label">Finance</div>
       <div class="nav-item" onclick="showPage('finance',this)"><span class="nav-icon">💰</span>Finance</div>
@@ -913,10 +961,53 @@ html:not([data-theme="light"]) .pl-item mark{color:#3ff0cd}
         <div id="users-list"></div>
       </div>
 
+      <!-- WHATSAPP INBOX PAGE -->
+      <div class="page" id="page-inbox">
+        <div class="page-title">💬 WhatsApp Inbox</div>
+        <div class="page-sub">Salezy bot chats on 0714663542 · <b style="color:var(--red)">Staff</b> = bot handed over, needs a reply</div>
+        <div class="inbox-wrap">
+          <div class="inbox-side">
+            <div class="inbox-tools">
+              <input id="inbox-search" type="search" placeholder="Search name or number" oninput="Inbox.renderList()">
+              <div class="inbox-filters">
+                <button class="inbox-filter active" onclick="Inbox.setFilter('all',this)">All</button>
+                <button class="inbox-filter" onclick="Inbox.setFilter('human',this)">Needs staff</button>
+                <button class="inbox-filter" onclick="Inbox.setFilter('bot',this)">Bot</button>
+                <span id="inbox-count"></span>
+              </div>
+            </div>
+            <div id="inbox-list"><div class="inbox-empty">Loading…</div></div>
+          </div>
+          <div class="inbox-thread" id="inbox-thread"><div class="inbox-empty">Select a chat</div></div>
+        </div>
+      </div>
+
       <!-- SETTINGS PAGE -->
       <div class="page" id="page-settings">
         <div class="page-title">⚙️ Settings</div>
         <div class="page-sub">Configure SMS, notifications and app preferences</div>
+
+        <!-- Salezy WhatsApp bot -->
+        <div class="table-card" style="max-width:600px;margin-bottom:20px">
+          <div class="table-header">
+            <span class="table-title">💬 WhatsApp Bot (Salezy)</span>
+            <span id="salezy-cfg-status" style="font-size:12px;color:var(--text3)">Not configured</span>
+          </div>
+          <div style="padding:20px">
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:12px;color:var(--text2);line-height:1.7">
+              Connects the 💬 WhatsApp Inbox to the bot. The admin key is <strong>ADMIN_API_KEY</strong> in Render → salezy-afherbals → Environment. Saved once, works for all staff.
+            </div>
+            <div style="margin-bottom:14px">
+              <label class="login-label">Bot URL</label>
+              <input class="login-input" id="cfg-salezy-url" type="url" placeholder="https://salezy-afherbals.onrender.com" autocomplete="off">
+            </div>
+            <div style="margin-bottom:20px">
+              <label class="login-label">Admin key</label>
+              <input class="login-input" id="cfg-salezy-key" type="password" placeholder="Paste ADMIN_API_KEY (leave empty to keep the saved one)" autocomplete="off">
+            </div>
+            <button class="action-btn" onclick="Inbox.saveConfig()" style="background:var(--accent);color:#fff;border-color:var(--accent)">💾 Save &amp; Test</button>
+          </div>
+        </div>
 
         <!-- Notify.lk Credentials -->
         <div class="table-card" style="max-width:600px;margin-bottom:20px">
@@ -4023,6 +4114,272 @@ Respond in Tamil or English based on the user's language. Be concise, practical,
   }
   window.AFH_PLACE_API={search:search,isKnown:isKnown,scanCustom:scanCustom,fold:foldS};
 })();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// WHATSAPP INBOX — chats from the Salezy WhatsApp bot (0714663542)
+// Talks to the Salezy admin API. URL + admin key live in app_settings
+// (salezy_url, salezy_key), saved once by the owner in Settings.
+// ═══════════════════════════════════════════════════════════════
+const Inbox = (() => {
+  let cfg = { url: '', key: '' };
+  let items = [];
+  let filter = 'all';
+  let currentId = null;
+  let timer = null;
+  let knownHuman = new Set();
+  let firstLoad = true;
+  let sending = false;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const $ = (id) => document.getElementById(id);
+  const configured = () => !!(cfg.url && cfg.key);
+  const pageVisible = () => $('page-inbox')?.classList.contains('active');
+
+  function fmtTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const today = new Date();
+    const sameDay = d.toDateString() === today.toDateString();
+    return sameDay
+      ? d.toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString('en-LK', { day: '2-digit', month: 'short' }) + ' ' + d.toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' });
+  }
+  const phoneLabel = (c) => (c?.wa_id ? '+' + c.wa_id : '');
+  const nameLabel = (c) => c?.name || phoneLabel(c) || 'Unknown';
+
+  async function api(path, opts = {}) {
+    const res = await fetch(cfg.url.replace(/\/+$/, '') + '/admin' + path, {
+      ...opts,
+      headers: { 'content-type': 'application/json', 'x-admin-key': cfg.key, ...(opts.headers || {}) },
+    });
+    if (!res.ok) {
+      let msg = 'HTTP ' + res.status;
+      try { const j = await res.json(); if (j.error) msg = j.error; } catch (e) {}
+      if (res.status === 401) msg = 'Wrong Salezy admin key (Settings → WhatsApp Bot)';
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  // ── Settings ──────────────────────────────────────────────────
+  async function loadConfig() {
+    try {
+      const rows = await authFetch('app_settings?key=in.(salezy_url,salezy_key)');
+      const map = {};
+      (rows || []).forEach((r) => (map[r.key] = r.value));
+      cfg = { url: map.salezy_url || '', key: map.salezy_key || '' };
+    } catch (e) {
+      cfg = { url: '', key: '' };
+    }
+    const st = $('salezy-cfg-status');
+    if (st) {
+      st.textContent = configured() ? '✅ Connected' : 'Not configured';
+      st.style.color = configured() ? 'var(--green)' : 'var(--text3)';
+    }
+    if ($('cfg-salezy-url')) $('cfg-salezy-url').value = cfg.url || 'https://salezy-afherbals.onrender.com';
+  }
+
+  async function saveConfig() {
+    const url = ($('cfg-salezy-url').value || '').trim().replace(/\/+$/, '');
+    const key = ($('cfg-salezy-key').value || '').trim() || cfg.key;
+    if (!/^https:\/\//.test(url)) { showToast('Bot URL must start with https://', 'error'); return; }
+    if (!key) { showToast('Enter the Salezy admin key', 'error'); return; }
+    try {
+      const test = await fetch(url + '/admin/inbox?status=human', { headers: { 'x-admin-key': key } });
+      if (test.status === 401) { showToast('That admin key is wrong', 'error'); return; }
+      if (!test.ok) throw new Error('HTTP ' + test.status);
+      for (const [k, v] of [['salezy_url', url], ['salezy_key', key]]) {
+        await authFetch('app_settings', { method: 'POST', body: JSON.stringify({ key: k, value: v }), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+      }
+      $('cfg-salezy-key').value = '';
+      await loadConfig();
+      showToast('✅ WhatsApp bot connected for all staff', 'success');
+      refresh();
+    } catch (e) {
+      showToast('⚠️ Could not reach the bot: ' + e.message, 'error');
+    }
+  }
+
+  // ── List ──────────────────────────────────────────────────────
+  async function refresh() {
+    if (!configured()) { renderNotConfigured(); updateBadge(); return; }
+    try {
+      items = await api('/inbox');
+      const human = items.filter((i) => i.status === 'human');
+      const fresh = human.filter((i) => !knownHuman.has(i.id));
+      if (!firstLoad && fresh.length) {
+        showToast('💬 ' + fresh.length + ' WhatsApp chat(s) need a staff reply', 'info');
+        try { if (Notification?.permission === 'granted') new Notification('AF Herbals WhatsApp', { body: nameLabel(fresh[0].contact) + ': ' + (fresh[0].handoff_reason || 'needs a person') }); } catch (e) {}
+      }
+      knownHuman = new Set(human.map((i) => i.id));
+      firstLoad = false;
+      updateBadge();
+      if (pageVisible()) {
+        renderList();
+        if (currentId) loadThread(currentId, { quiet: true });
+      }
+    } catch (e) {
+      if (pageVisible()) $('inbox-list').innerHTML = `<div class="inbox-empty">⚠️ ${esc(e.message)}</div>`;
+    }
+  }
+
+  function updateBadge() {
+    const b = $('inbox-badge');
+    if (!b) return;
+    const n = items.filter((i) => i.status === 'human').length;
+    b.textContent = n;
+    b.style.display = n ? 'inline-flex' : 'none';
+  }
+
+  function renderNotConfigured() {
+    if (!$('inbox-list')) return;
+    $('inbox-list').innerHTML = `<div class="inbox-empty">WhatsApp bot not connected.<br>Owner: open <b>Settings → 💬 WhatsApp Bot</b> and save the bot URL and admin key.</div>`;
+    $('inbox-thread').innerHTML = '';
+  }
+
+  function renderList() {
+    const q = ($('inbox-search')?.value || '').trim().toLowerCase();
+    const list = items.filter((i) => (filter === 'all' || i.status === filter) && (!q || nameLabel(i.contact).toLowerCase().includes(q) || (i.contact?.wa_id || '').includes(q.replace(/\D/g, '') || '#')));
+    $('inbox-count').textContent = list.length + ' chats';
+    if (!list.length) { $('inbox-list').innerHTML = '<div class="inbox-empty">No chats</div>'; return; }
+    $('inbox-list').innerHTML = list.map((i) => {
+      const lm = i.last_message;
+      const who = lm ? (lm.sender === 'customer' ? '' : lm.sender === 'bot' ? '🤖 ' : '👤 ') : '';
+      return `<div class="inbox-item${i.id === currentId ? ' active' : ''}" onclick="Inbox.select('${i.id}')">
+        <div class="inbox-item-top"><span class="inbox-name">${esc(nameLabel(i.contact))}</span><span class="inbox-time">${esc(fmtTime(lm?.created_at || i.updated_at))}</span></div>
+        <div class="inbox-item-bottom"><span class="inbox-preview">${esc(who + (lm?.body || '').slice(0, 80))}</span>${i.status === 'human' ? '<span class="inbox-tag human">Staff</span>' : '<span class="inbox-tag bot">Bot</span>'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Thread ────────────────────────────────────────────────────
+  async function select(id) {
+    currentId = id;
+    renderList();
+    document.querySelector('.inbox-wrap')?.classList.add('thread-open');
+    await loadThread(id);
+  }
+
+  async function loadThread(id, { quiet = false } = {}) {
+    const box = $('inbox-thread');
+    if (!quiet) box.innerHTML = '<div class="inbox-empty">Loading…</div>';
+    try {
+      const data = await api('/conversations/' + encodeURIComponent(id) + '/messages?limit=100');
+      if (id !== currentId) return;
+      const c = data.conversation;
+      const lastCustomer = [...data.messages].reverse().find((m) => m.sender === 'customer');
+      const windowOpen = lastCustomer && Date.now() - Date.parse(lastCustomer.created_at) < 24 * 3600 * 1000;
+      const draft = $('inbox-input')?.value || '';
+      const atBottom = !$('inbox-msgs') || $('inbox-msgs').scrollHeight - $('inbox-msgs').scrollTop - $('inbox-msgs').clientHeight < 60;
+      box.innerHTML = `
+        <div class="inbox-thread-head">
+          <button class="action-btn ghost inbox-back" onclick="Inbox.back()">←</button>
+          <div style="flex:1;min-width:0">
+            <div class="inbox-name">${esc(nameLabel(c.contact))}</div>
+            <div class="inbox-sub">${esc(phoneLabel(c.contact))}${c.last_order_ref ? ' · Order ' + esc(c.last_order_ref) : ''}${c.status === 'human' && c.handoff_reason ? ' · ' + esc(c.handoff_reason) : ''}</div>
+          </div>
+          ${c.contact?.wa_id ? `<a class="action-btn ghost" href="tel:+${esc(c.contact.wa_id)}" title="Call">📞</a>` : ''}
+          ${c.status === 'human'
+            ? `<button class="action-btn" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="Inbox.setStatus('bot')">🤖 Give back to bot</button>`
+            : `<button class="action-btn ghost" onclick="Inbox.setStatus('human')">✋ Take over</button>`}
+        </div>
+        <div class="inbox-msgs" id="inbox-msgs">
+          ${data.messages.map((m) => `<div class="inbox-msg ${m.sender}"><div class="inbox-bubble">${esc(m.body).replace(/\n/g, '<br>')}</div><div class="inbox-meta">${m.sender === 'bot' ? '🤖 Bot · ' : m.sender === 'staff' ? '👤 Staff · ' : ''}${esc(fmtTime(m.created_at))}</div></div>`).join('')}
+        </div>
+        ${windowOpen
+          ? `<div class="inbox-compose"><textarea id="inbox-input" rows="2" placeholder="Type a reply… (bot pauses for this chat)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();Inbox.send()}"></textarea><button class="action-btn" style="background:var(--accent);color:#fff;border-color:var(--accent)" onclick="Inbox.send()">Send</button></div>`
+          : `<div class="inbox-closed">⏰ Last customer message is older than 24 hours. WhatsApp only allows a reply after the customer messages again. Call them instead.</div>`}`;
+      if ($('inbox-input')) $('inbox-input').value = draft;
+      const msgs = $('inbox-msgs');
+      if (msgs && (atBottom || !quiet)) msgs.scrollTop = msgs.scrollHeight;
+    } catch (e) {
+      if (!quiet) box.innerHTML = `<div class="inbox-empty">⚠️ ${esc(e.message)}</div>`;
+    }
+  }
+
+  async function send() {
+    const input = $('inbox-input');
+    const text = (input?.value || '').trim();
+    if (!text || !currentId || sending) return;
+    sending = true;
+    try {
+      await api('/conversations/' + encodeURIComponent(currentId) + '/reply', { method: 'POST', body: JSON.stringify({ text }) });
+      input.value = '';
+      await loadThread(currentId, { quiet: true });
+      refresh();
+    } catch (e) {
+      showToast('⚠️ Not sent: ' + e.message, 'error');
+    } finally {
+      sending = false;
+    }
+  }
+
+  async function setStatus(status) {
+    if (!currentId) return;
+    try {
+      await api('/conversations/' + encodeURIComponent(currentId) + '/' + (status === 'bot' ? 'resume' : 'takeover'), { method: 'POST' });
+      showToast(status === 'bot' ? '🤖 Bot will answer this chat again' : '✋ Bot paused for this chat', 'success');
+      await loadThread(currentId, { quiet: true });
+      refresh();
+    } catch (e) {
+      showToast('⚠️ ' + e.message, 'error');
+    }
+  }
+
+  function setFilter(f, el) {
+    filter = f;
+    document.querySelectorAll('.inbox-filter').forEach((b) => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderList();
+  }
+
+  function back() {
+    document.querySelector('.inbox-wrap')?.classList.remove('thread-open');
+  }
+
+  function open() {
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    refresh();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      if (accessToken) await refresh();
+      schedule();
+    }, pageVisible() ? 10000 : 45000);
+  }
+
+  async function start() {
+    await loadConfig();
+    await refresh();
+    schedule();
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    items = [];
+    knownHuman = new Set();
+    firstLoad = true;
+    currentId = null;
+    updateBadge();
+  }
+
+  return { start, stop, open, refresh, select, send, setStatus, setFilter, back, saveConfig, renderList };
+})();
+
+// Start with the app, stop on logout (same pattern as AFHSync).
+const _inboxOrigBootApp = bootApp;
+bootApp = async function () {
+  await _inboxOrigBootApp();
+  Inbox.start();
+};
+const _inboxOrigDoLogout = doLogout;
+doLogout = async function () {
+  Inbox.stop();
+  await _inboxOrigDoLogout();
+};
 </script>
 </body>
 </html>
