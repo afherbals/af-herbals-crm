@@ -1,0 +1,49 @@
+name: Desktop app (Windows)
+
+# Builds the AF Herbals CRM Windows installer and publishes it as a GitHub Release.
+# Runs when the CRM or the desktop wrapper changes on main, or by hand (Actions -> Run workflow).
+# The installed app checks these releases and updates itself.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crm/index.html'
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      # Version = 1.<run number>.0 so every release is newer than the last one.
+      - name: Set version
+        working-directory: desktop
+        shell: bash
+        run: npm version "1.${GITHUB_RUN_NUMBER}.0" --no-git-tag-version --allow-same-version
+
+      - name: Install
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build and publish installer
+        working-directory: desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis --x64 --publish always -c.publish.releaseType=release
