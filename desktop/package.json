@@ -63,7 +63,8 @@
       {
         "provider": "github",
         "owner": "afherbals",
-        "repo": "af-herbals-crm"
+        "repo": "af-herbals-crm",
+        "releaseType": "release"
       }
     ]
   }
